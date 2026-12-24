@@ -119,16 +119,13 @@ Para usar la API desde una herramienta como Postman, inicia sesión y conserva l
 
 ## Prompts resumidos y acciones realizadas con IA
 
-Estos cuatro prompts resumen las instrucciones principales del proyecto y las solicitudes posteriores de limpieza y mejora de la interfaz:
+Estas instrucciones resumen las principales mejoras realizadas en el proyecto:
 
 1. **Validar los datos y responder correctamente:** «Valida que el nombre del producto sea único y devuelve respuestas JSON con códigos HTTP adecuados cuando una operación funciona o falla».  
    **Acción realizada:** se agregó la validación del nombre repetido, respuestas JSON para errores y éxitos, y pruebas para el CRUD, validaciones y productos inexistentes.
 
 2. **Conectar Azure SQL y administrar los productos:** «Configura Django para usar Azure SQL Database y permite mantener los productos desde el administrador».  
    **Acción realizada:** se cambió el backend a `mssql-django`, se configuró la conexión con variables de entorno y cifrado, y se registró `Producto` en el panel de administración.
-
-3. **Facilitar el uso y mantenimiento del proyecto:** «Explica el proyecto para una persona principiante y agrega una interfaz web sencilla protegida por inicio de sesión».  
-   **Acción realizada:** se documentaron los conceptos y pasos de instalación, se agregó una interfaz Bootstrap para operar el CRUD y se protegieron la interfaz y la API con sesiones de Django y CSRF. También se retiró la funcionalidad antigua de estudiantes.
 
 ## Administración
 
