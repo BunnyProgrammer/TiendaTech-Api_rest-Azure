@@ -1,6 +1,6 @@
-# API de productos con Django REST Framework y MySQL
+# API de productos con Django REST Framework y Azure SQL
 
-Este proyecto permite consultar y administrar productos mediante una API REST. Los datos se guardan en MySQL; puedes usar el servidor MySQL incluido con XAMPP.
+Este proyecto permite consultar y administrar productos mediante una API REST. Los datos se guardan en Azure SQL Database mediante el backend oficial `mssql-django`.
 
 ## Conceptos básicos
 
@@ -12,15 +12,13 @@ Este proyecto permite consultar y administrar productos mediante una API REST. L
 
 ## Requisitos
 
-- Python 3.10 o posterior.
-- XAMPP con el servicio **MySQL** iniciado.
-- Una base de datos vacía llamada `productos_api`.
-
-Para crear la base de datos, abre **phpMyAdmin** desde XAMPP, selecciona **Nueva**, escribe `productos_api` y créala. No hace falta crear las tablas manualmente: Django las crea con las migraciones.
+- Python 3.12 o posterior.
+- Una base de datos de Azure SQL creada con la oferta gratuita de uso general sin servidor.
+- El acceso de firewall del servidor Azure SQL debe incluir la IP pública actual de tu equipo.
 
 ## Instalación y ejecución
 
-Abre PowerShell en la carpeta que contiene `manage.py` y prepara el entorno:
+Abre PowerShell en la carpeta que contiene `manage.py` y prepara el entorno. La instalación de `mssql-django` incluye el controlador de Microsoft usado por el proyecto; no necesitas XAMPP:
 
 ```powershell
 python -m venv .venv
@@ -34,26 +32,28 @@ Genera una clave una sola vez y guarda el resultado en un lugar privado:
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Pega esa misma clave en `DJANGO_SECRET_KEY` cada vez que abras una nueva ventana de PowerShell. No la publiques ni la agregues a GitHub. Después define la variable y ejecuta Django:
+Pega esa misma clave en `DJANGO_SECRET_KEY` cada vez que abras una nueva ventana de PowerShell. No la publiques ni la agregues a GitHub. En esa misma ventana, define también los datos de conexión de Azure SQL. Usa el nombre de servidor completo que aparece en Azure y el usuario SQL configurado al crear el servidor:
 
 ```powershell
-$env:DJANGO_SECRET_KEY = "pega-aqui-tu-clave-generada"
+$env:DJANGO_SECRET_KEY = 'pega-aqui-tu-clave-generada'
+$env:AZURE_SQL_HOST = "nombre-servidor.database.windows.net"
+$env:AZURE_SQL_DATABASE = "productos_dev"
+$env:AZURE_SQL_PORT = "1433"
+$credential = Get-Credential -UserName "usuario-sql" -Message "Credenciales del servidor Azure SQL"
+$env:AZURE_SQL_USER = $credential.UserName
+$env:AZURE_SQL_PASSWORD = $credential.GetNetworkCredential().Password
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-En una instalación habitual de XAMPP, MySQL usa el puerto `3306`, el usuario `root` y una contraseña vacía. La aplicación usa esos valores de forma predeterminada. Si tu configuración es distinta, define estas variables antes de iniciar Django:
+Estas variables solo permanecen en esa ventana de PowerShell. En el diálogo, usa el usuario SQL tal como aparece en los datos de conexión de Azure. No compartas la contraseña SQL ni la guardes en el repositorio. `migrate` crea las tablas de Django en la base Azure vacía; no es necesario crearlas manualmente.
+
+Para ejecutar las pruebas funcionales sin conectarse a Azure ni crear una base de pruebas en la nube, usa el SQLite en memoria de la configuración de pruebas:
 
 ```powershell
-$env:MYSQL_DATABASE = "productos_api"
-$env:MYSQL_USER = "root"
-$env:MYSQL_PASSWORD = "tu_contraseña"
-$env:MYSQL_HOST = "127.0.0.1"
-$env:MYSQL_PORT = "3306"
+python manage.py test --settings=proyecto04.test_settings
 ```
-
-Las variables definidas de esta forma solo permanecen en esa ventana de PowerShell. Mantén MySQL iniciado mientras usas la aplicación.
 
 Al ejecutar `runserver`, la pantalla de inicio de sesión está en `http://127.0.0.1:8000/`. Inicia sesión con el usuario creado con `createsuperuser`; después entrarás a la interfaz de productos en `http://127.0.0.1:8000/productos/`. Si ya iniciaste sesión, abrir la raíz te llevará directamente a esa interfaz. Puedes usar la misma cuenta en el panel administrativo de `http://127.0.0.1:8000/admin/`.
 
@@ -124,8 +124,8 @@ Estos cuatro prompts resumen las instrucciones principales del proyecto y las so
 1. **Validar los datos y responder correctamente:** «Valida que el nombre del producto sea único y devuelve respuestas JSON con códigos HTTP adecuados cuando una operación funciona o falla».  
    **Acción realizada:** se agregó la validación del nombre repetido, respuestas JSON para errores y éxitos, y pruebas para el CRUD, validaciones y productos inexistentes.
 
-2. **Conectar MySQL con XAMPP y administrar los productos:** «Configura Django para usar MySQL de XAMPP y permite mantener los productos desde el administrador».  
-   **Acción realizada:** se configuró la conexión mediante variables de entorno con valores predeterminados para XAMPP, se declararon las dependencias y aplicaciones necesarias, y se registró `Producto` en el panel de administración.
+2. **Conectar Azure SQL y administrar los productos:** «Configura Django para usar Azure SQL Database y permite mantener los productos desde el administrador».  
+   **Acción realizada:** se cambió el backend a `mssql-django`, se configuró la conexión con variables de entorno y cifrado, y se registró `Producto` en el panel de administración.
 
 3. **Facilitar el uso y mantenimiento del proyecto:** «Explica el proyecto para una persona principiante y agrega una interfaz web sencilla protegida por inicio de sesión».  
    **Acción realizada:** se documentaron los conceptos y pasos de instalación, se agregó una interfaz Bootstrap para operar el CRUD y se protegieron la interfaz y la API con sesiones de Django y CSRF. También se retiró la funcionalidad antigua de estudiantes.

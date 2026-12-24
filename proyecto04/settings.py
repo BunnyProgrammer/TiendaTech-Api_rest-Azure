@@ -94,17 +94,19 @@ WSGI_APPLICATION = 'proyecto04.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('MYSQL_DATABASE', 'productos_api'),
-        'USER': os.environ.get('MYSQL_USER', 'root'),
-        'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
-        'HOST': os.environ.get('MYSQL_HOST', '127.0.0.1'),
-        'PORT': os.environ.get('MYSQL_PORT', '3306'),
+        'ENGINE': 'mssql',
+        'NAME': os.environ.get('AZURE_SQL_DATABASE', ''),
+        'USER': os.environ.get('AZURE_SQL_USER', ''),
+        'PASSWORD': os.environ.get('AZURE_SQL_PASSWORD', ''),
+        'HOST': os.environ.get('AZURE_SQL_HOST', ''),
+        'PORT': os.environ.get('AZURE_SQL_PORT', '1433'),
         'OPTIONS': {
-            'charset': 'utf8mb4',
+            'python_driver': 'mssql_python',
+            'extra_params': 'Encrypt=yes;TrustServerCertificate=no',
         },
     }
 }
+DATABASE_CONNECTION_POOLING = False
 
 
 # Password validation
